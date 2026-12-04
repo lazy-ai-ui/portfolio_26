@@ -6688,8 +6688,8 @@ body.modal-open { overflow: hidden !important; }
     const walk = node => [...node.childNodes].forEach(n => {
       if (n.nodeType === 3) {
         const frag = document.createDocumentFragment();
-        n.textContent.split(/([  ])/).forEach(p => {
-          if (p === ' ' || p === ' ') frag.appendChild(document.createTextNode(p));
+        n.textContent.split(/( )/).forEach(p => {
+          if (p === ' ') frag.appendChild(document.createTextNode(p));
           else if (p) { const s = document.createElement('span'); s.className = 'pg-w'; s.textContent = p; frag.appendChild(s); items.push(s); }
         });
         n.replaceWith(frag);
