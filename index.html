@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="metaThemeColor" content="#FFFFFF">
 <title>Фирдавс — Product Design Engineer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>
@@ -12,7 +13,10 @@
     const sysDark = matchMedia('(prefers-color-scheme: dark)').matches;
     const isMob = window.innerWidth <= 640;
     const saved = isMob ? null : localStorage.getItem('theme');
-    document.documentElement.dataset.theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : ((saved === 'dark' || saved === 'light') ? saved : (sysDark ? 'dark' : 'light'));
+    const theme = (qTheme === 'dark' || qTheme === 'light') ? qTheme : ((saved === 'dark' || saved === 'light') ? saved : (sysDark ? 'dark' : 'light'));
+    document.documentElement.dataset.theme = theme;
+    const meta = document.getElementById('metaThemeColor');
+    if (meta) meta.content = isMob ? (theme === 'dark' ? '#141416' : '#FFFFFF') : (theme === 'dark' ? '#0B0B0D' : '#EFEFF2');
   } catch (e) {
     document.documentElement.dataset.theme = 'light';
   }
@@ -1031,13 +1035,19 @@ html[data-theme="dark"] .thesis-hl {
 .case-review-text { font: var(--t-ui); color: var(--text-primary); }
 
 /* Shared Case Segmented Control (01 Interviews & 04 Handoff/Return, unified RubberSegment) */
+.case-seg-wrap {
+  position: relative;
+  max-width: 100%;
+  align-self: flex-start;
+}
 .case-seg-scroll {
   max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
   scrollbar-width: none; align-self: flex-start;
 }
 .case-seg-scroll::-webkit-scrollbar { display: none; }
 .case-seg {
-  position: relative; display: inline-flex; align-items: center; gap: var(--space-2);
+  position: relative; isolation: isolate; transform: translateZ(0);
+  display: inline-flex; align-items: center; gap: var(--space-2);
   padding: var(--space-4); height: 40px; border-radius: var(--radius-16); background: var(--fill-1);
   overflow: hidden; white-space: nowrap; flex-wrap: nowrap;
   user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: pan-x;
@@ -1047,10 +1057,10 @@ html[data-theme="dark"] .thesis-hl {
   border-radius: var(--radius-12); background: var(--bg-window);
   box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
   pointer-events: none; z-index: 1;
-  will-change: transform, width;
+  transform: translate3d(0, 0, 0);
 }
 .case-seg-btn {
-  position: relative; z-index: 2;
+  position: relative; z-index: 2; transform: translateZ(0);
   display: inline-flex; align-items: center; justify-content: center;
   height: 32px; padding: var(--space-4) var(--space-12); margin: 0; border: 0; border-radius: var(--radius-12);
   background: none; font: var(--t-ui);
@@ -1061,10 +1071,10 @@ html[data-theme="dark"] .thesis-hl {
 @media (hover: hover) and (pointer: fine) {
   .case-seg-btn[aria-selected="false"]:hover { color: var(--text-primary); }
 }
-.case-seg-btn[data-pressed] { transform: scale(.96); }
+.case-seg-btn[data-pressed] { transform: translateZ(0) scale(.96); }
 .case-seg-btn:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
 .case-seg-thumb {
-  position: absolute; inset: var(--space-4); z-index: 3;
+  position: absolute; inset: var(--space-4); z-index: 3; transform: translateZ(0);
   display: flex; align-items: center; gap: var(--space-2);
   pointer-events: none;
 }
@@ -1289,7 +1299,7 @@ html[data-theme="dark"] .phone-proxy { box-shadow: 0 24px 48px rgba(0, 0, 0, .5)
 body.modal-open { overflow: hidden !important; }
 
 @media (max-width: 640px) {
-  html, body { height: auto; min-height: 100%; }
+  html, body { height: auto; min-height: 100%; background: var(--bg-window); }
   body {
     padding: 0; background: var(--bg-window);
     display: block; overflow-y: auto;
@@ -1300,8 +1310,12 @@ body.modal-open { overflow: hidden !important; }
     display: block; overflow: visible;
   }
   .header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
     display: flex; justify-content: space-between; align-items: center; gap: var(--space-12);
-    height: 72px; padding: var(--space-16);
+    height: calc(72px + env(safe-area-inset-top, 0px));
+    padding: calc(var(--space-16) + env(safe-area-inset-top, 0px)) var(--space-16) var(--space-16);
+    border-radius: 0;
+    background: var(--bg-window);
     border-bottom: 1px solid var(--border-subtle);
   }
   .me { display: grid; place-items: center; width: 40px; height: 40px; padding: var(--space-2); }
@@ -1328,7 +1342,10 @@ body.modal-open { overflow: hidden !important; }
   .m-lang:active .m-lang-pill { transform: scale(.96); }
 
   /* Mobile scrolling Home (Figma 206:43, M6–M7) */
-  .m-home { display: block; background: var(--bg-window); }
+  .m-home {
+    display: block; background: var(--bg-window);
+    padding-top: calc(72px + env(safe-area-inset-top, 0px));
+  }
   .m-intro {
     padding: var(--space-32) var(--space-16) 0;
     display: flex; flex-direction: column; gap: var(--space-16);
@@ -1365,6 +1382,8 @@ body.modal-open { overflow: hidden !important; }
   .m-drafts-chip:active { transform: scale(.96); background: var(--fill-2); }
   .m-works-chip:focus-visible,
   .m-drafts-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .m-works-chip > span,
+  .m-drafts-chip > span { white-space: nowrap; flex-shrink: 0; color: var(--text-primary); }
   .m-work-icon { width: 24px; height: 24px; display: block; flex: none; }
   .m-arrow-down { width: 16px; height: 16px; display: block; flex: none; color: var(--text-primary); }
   .m-dev-icon { width: 24px; height: 24px; display: block; flex: none; }
@@ -1386,7 +1405,7 @@ body.modal-open { overflow: hidden !important; }
   .m-works {
     margin-top: var(--space-48); padding: 0 0 var(--space-64);
     display: flex; flex-direction: column; gap: var(--space-16);
-    scroll-margin-top: var(--space-16);
+    scroll-margin-top: calc(72px + var(--space-16) + env(safe-area-inset-top, 0px));
   }
   .m-works-head {
     display: flex; flex-direction: column; gap: var(--space-12);
@@ -1486,7 +1505,7 @@ body.modal-open { overflow: hidden !important; }
   .m-drafts-layer {
     position: fixed; z-index: 210; display: none; overflow: hidden;
     background: var(--bg-window);
-    will-change: left, top, width, height, border-radius, background-color;
+    will-change: opacity;
   }
   .m-drafts-layer.mounted { display: block; }
   .m-drafts-content {
@@ -1495,9 +1514,12 @@ body.modal-open { overflow: hidden !important; }
     background: var(--bg-window);
   }
   .m-drafts-layer.ready .m-drafts-content { opacity: 1; }
+  .m-drafts-layer.closing .m-drafts-content { transition-duration: 100ms; }
   .m-drafts-head {
     position: sticky; top: 0; z-index: 5;
-    display: flex; align-items: center; height: 60px; padding: 0 var(--space-16);
+    display: flex; align-items: center;
+    height: calc(60px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) var(--space-16) 0;
     background: var(--bg-window); border-bottom: 1px solid var(--border-subtle);
   }
   .m-drafts-back {
@@ -1538,7 +1560,8 @@ body.modal-open { overflow: hidden !important; }
   }
 
   .case-bar {
-    height: 64px; padding: 0 var(--space-16);
+    height: calc(64px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) var(--space-16) 0;
     grid-template-columns: 40px minmax(0, 1fr) 40px; gap: var(--space-8);
   }
   .case-back {
@@ -1565,6 +1588,36 @@ body.modal-open { overflow: hidden !important; }
   .case-bar-right { gap: 0; }
   .case-body { max-width: none; padding: var(--space-32) var(--space-16) var(--space-64); gap: var(--space-48); }
   .case-sections { gap: var(--space-48); }
+  .inview-block.inview-pending {
+    transform: translateY(20px);
+    filter: blur(2px);
+  }
+  .inview-block.inview-reveal {
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), filter 200ms var(--ease-out);
+  }
+  .case-seg-wrap {
+    width: calc(100% + var(--space-32));
+    max-width: none;
+    margin-inline: calc(var(--space-16) * -1);
+  }
+  .case-seg-wrap.fade-r {
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 36px), transparent 100%);
+  }
+  .case-seg-wrap.fade-l {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 100%);
+  }
+  .case-seg-wrap.fade-l.fade-r {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 36px), transparent 100%);
+  }
+  .case-seg-scroll {
+    width: 100%;
+    max-width: none;
+    padding-inline: var(--space-16);
+    scroll-padding-inline: var(--space-16);
+  }
   .case-hero { grid-template-columns: 1fr; gap: var(--space-24); justify-items: start; text-align: left; }
   .case-phone-slot { width: 210px; height: 420px; border-radius: var(--radius-32); justify-self: center; }
   .case-h1 { font: var(--t-title); letter-spacing: -.01em; }
@@ -1576,15 +1629,23 @@ body.modal-open { overflow: hidden !important; }
   .case-media-box.has-captions { flex-direction: column; height: auto; padding: var(--space-24) var(--space-16); gap: var(--space-20); }
   .case-media-box.has-captions .vphone { --vp-w: 180px; }
   .case-media-box .vphone { --vp-w: 180px; }
-  .case-media-box.dual { height: auto; padding: var(--space-24) var(--space-12); gap: var(--space-12); }
-  .case-media-box.dual .vphone { --vp-w: min(156px, calc(50% - 6px)); }
+  .case-media-box.dual {
+    width: calc(100% + var(--space-32)); max-width: none;
+    margin-inline: calc(var(--space-16) * -1);
+    border-inline: 0; border-radius: 0;
+    height: auto; padding: var(--space-24) var(--space-16); gap: var(--space-8);
+  }
+  .case-media-box.dual .vphone { --vp-w: min(200px, calc((100% - var(--space-8)) / 2)); }
   .case-media-box.caption-bottom { height: auto; padding: var(--space-24) var(--space-16); gap: var(--space-16); }
   .case-media-box.caption-bottom .vphone { --vp-w: 180px; }
   .case-ch4-stage, .case-ch4-state, .case-media-wrap { min-width: 0; max-width: 100%; }
   .case-captions { width: 100%; max-width: 320px; gap: var(--space-12); text-align: left; }
   .case-media-phone { width: 150px; height: 314px; border-radius: var(--radius-20); padding: 0 var(--space-12); }
   .case-media-phone.sm { width: 142px; height: 306px; border-radius: var(--radius-20); padding: 0 var(--space-12); }
-  .case-media-box.dual .case-media-phone.sm { width: min(140px, calc(50% - 6px)); height: 298px; }
+  .case-media-box.dual .case-media-phone.sm { width: min(200px, calc((100% - var(--space-8)) / 2)); height: auto; aspect-ratio: 1102.06 / 2269; }
+}
+@media (hover: none), (pointer: coarse), (max-width: 640px) {
+  .case-cur { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: none !important; }
@@ -1821,12 +1882,14 @@ body.modal-open { overflow: hidden !important; }
         <p>Потом провел три глубинных интервью: с двумя арендаторами и владельцем, который уже сдает вещи.</p>
 
         <div class="case-interviews">
-          <div class="case-seg-scroll">
-            <div class="case-seg" id="segInterviews" role="tablist" aria-label="Интервью">
-              <div class="case-seg-pill" aria-hidden="true"></div>
-              <button class="case-seg-btn" type="button" role="tab" data-key="alexey" aria-selected="true">Алексей, 29</button>
-              <button class="case-seg-btn" type="button" role="tab" data-key="ulyana" aria-selected="false">Ульяна, 24</button>
-              <button class="case-seg-btn" type="button" role="tab" data-key="vlad" aria-selected="false">Владислав, 28 · владелец</button>
+          <div class="case-seg-wrap">
+            <div class="case-seg-scroll">
+              <div class="case-seg" id="segInterviews" role="tablist" aria-label="Интервью">
+                <div class="case-seg-pill" aria-hidden="true"></div>
+                <button class="case-seg-btn" type="button" role="tab" data-key="alexey" aria-selected="true">Алексей, 29</button>
+                <button class="case-seg-btn" type="button" role="tab" data-key="ulyana" aria-selected="false">Ульяна, 24</button>
+                <button class="case-seg-btn" type="button" role="tab" data-key="vlad" aria-selected="false">Владислав, 28 · владелец</button>
+              </div>
             </div>
           </div>
           <div class="case-interview-card" role="tabpanel">
@@ -1881,11 +1944,13 @@ body.modal-open { overflow: hidden !important; }
         <p>Это единственный момент, когда оба видят вещь. <span class="c-ink">Если дойдет до&nbsp;спора, смотреть будут на&nbsp;то, что записали здесь.</span></p>
 
         <div class="case-ch4-seg">
-          <div class="case-seg-scroll">
-            <div class="case-seg" id="segHandoff" role="tablist" aria-label="Этап встречи">
-              <div class="case-seg-pill" aria-hidden="true"></div>
-              <button class="case-seg-btn" type="button" role="tab" data-key="handoff" aria-selected="true">Передача</button>
-              <button class="case-seg-btn" type="button" role="tab" data-key="return" aria-selected="false">Возврат</button>
+          <div class="case-seg-wrap">
+            <div class="case-seg-scroll">
+              <div class="case-seg" id="segHandoff" role="tablist" aria-label="Этап встречи">
+                <div class="case-seg-pill" aria-hidden="true"></div>
+                <button class="case-seg-btn" type="button" role="tab" data-key="handoff" aria-selected="true">Передача</button>
+                <button class="case-seg-btn" type="button" role="tab" data-key="return" aria-selected="false">Возврат</button>
+              </div>
             </div>
           </div>
 
@@ -2021,7 +2086,17 @@ body.modal-open { overflow: hidden !important; }
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canHover = matchMedia('(hover: hover)').matches;
+  const isTouchDevice = () => matchMedia('(hover: none), (pointer: coarse), (max-width: 640px)').matches;
   const $ = (id) => document.getElementById(id);
+
+  function syncThemeColor() {
+    const meta = $('metaThemeColor');
+    if (!meta) return;
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    const isMob = window.innerWidth <= 640;
+    meta.content = isMob ? (isDark ? '#141416' : '#FFFFFF') : (isDark ? '#0B0B0D' : '#EFEFF2');
+  }
+  syncThemeColor();
 
   const win = $('win'), viewsEl = $('views');
   const viewIndex = $('viewIndex'), projView = $('viewProjects'), labView = $('viewLab');
@@ -2112,7 +2187,7 @@ body.modal-open { overflow: hidden !important; }
       if (buf) { playBuf(key); return; }
       loadBuf().then(b => { if (b) playBuf(key); });
     }
-    requestAnimationFrame(() => requestAnimationFrame(fetchRaw));
+    if (window.innerWidth > 640) requestAnimationFrame(() => requestAnimationFrame(fetchRaw));
     return { play };
   })();
 
@@ -2469,9 +2544,11 @@ body.modal-open { overflow: hidden !important; }
     const outCubic = t => 1 - Math.pow(1 - t, 3);
     const paint = () => {
       const l = Math.max(0, L.v), r = Math.max(l, R.v);
-      pill.style.transform = `translateX(${l}px)`;
+      pill.style.transform = `translate3d(${l}px, 0, 0)`;
       pill.style.width = (r - l) + 'px';
-      thumb.style.clipPath = `inset(0 ${Math.max(0, W - r)}px 0 ${l}px round ${radius}px)`;
+      const clip = `inset(0 ${Math.max(0, W - r)}px 0 ${l}px round ${radius}px)`;
+      thumb.style.clipPath = clip;
+      thumb.style.webkitClipPath = clip;
     };
     let raf = 0;
     const loop = (now) => {
@@ -2551,7 +2628,28 @@ body.modal-open { overflow: hidden !important; }
       } else {
         travel(from, i);
       }
-      if (scrollActive) items[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
+      if (scrollActive) {
+        const scroller = root.closest('.case-seg-scroll, .m-proj-row-scroll');
+        if (scroller && scroller.scrollWidth > scroller.clientWidth + 1) {
+          const pad = parseFloat(getComputedStyle(scroller).paddingLeft) || 16;
+          const sr = scroller.getBoundingClientRect();
+          const ir = items[i].getBoundingClientRect();
+          const itemLeft = ir.left - sr.left + scroller.scrollLeft;
+          const itemRight = ir.right - sr.left + scroller.scrollLeft;
+          let target = scroller.scrollLeft;
+          if (i === 0) target = 0;
+          else if (i === items.length - 1) target = scroller.scrollWidth - scroller.clientWidth;
+          else if (itemLeft < scroller.scrollLeft + pad) target = Math.max(0, itemLeft - pad);
+          else if (itemRight > scroller.scrollLeft + scroller.clientWidth - pad) {
+            target = Math.min(scroller.scrollWidth - scroller.clientWidth, itemRight - scroller.clientWidth + pad);
+          }
+          if (Math.abs(target - scroller.scrollLeft) > 1) {
+            scroller.scrollTo({ left: target, behavior: reduce ? 'auto' : 'smooth' });
+          }
+        } else {
+          items[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest', inline: 'nearest' });
+        }
+      }
       onChange && onChange(val, i, from);
     }
     items.forEach((b, i) => {
@@ -3906,8 +4004,11 @@ body.modal-open { overflow: hidden !important; }
     const target = $(chapterId);
     if (!target) return;
     const barH = caseBar ? caseBar.offsetHeight : 60;
-    const top = target.getBoundingClientRect().top - caseLayer.getBoundingClientRect().top + caseLayer.scrollTop - (barH + 8);
-    caseLayer.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+    const top = Math.max(0, target.getBoundingClientRect().top - caseLayer.getBoundingClientRect().top + caseLayer.scrollTop - (barH + 8));
+    if (window.innerWidth <= 640 && typeof CaseInView !== 'undefined' && CaseInView.revealThrough) {
+      CaseInView.revealThrough(top + caseLayer.clientHeight);
+    }
+    caseLayer.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
   }
 
   function makeClipInset(rect, radiusPx) {
@@ -4205,7 +4306,7 @@ body.modal-open { overflow: hidden !important; }
 
   // ---------- Case Study Interactive Controls (01 Interviews, 01 Competitors, 04 Handoff/Return) ----------
   function CaseSegment(root, onChange) {
-    return RubberSegment(root, {
+    const seg = RubberSegment(root, {
       itemSelector: '.case-seg-btn',
       pillSelector: '.case-seg-pill',
       pillClass: 'case-seg-pill',
@@ -4219,6 +4320,30 @@ body.modal-open { overflow: hidden !important; }
       scrollActive: true,
       onChange
     });
+    const scroller = root ? root.closest('.case-seg-scroll') : null;
+    const wrap = scroller ? scroller.closest('.case-seg-wrap') : null;
+    const syncFade = () => {
+      if (!scroller || !wrap) return;
+      const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+      if (maxScroll <= 2) {
+        wrap.classList.remove('fade-l', 'fade-r');
+        return;
+      }
+      wrap.classList.toggle('fade-l', scroller.scrollLeft > 4);
+      wrap.classList.toggle('fade-r', scroller.scrollLeft < maxScroll - 4);
+    };
+    if (scroller && wrap) {
+      scroller.addEventListener('scroll', syncFade, { passive: true });
+      new ResizeObserver(syncFade).observe(scroller);
+      if (root) new ResizeObserver(syncFade).observe(root);
+      syncFade();
+    }
+    const origRefresh = seg.refresh;
+    seg.refresh = () => {
+      origRefresh();
+      syncFade();
+    };
+    return seg;
   }
 
   const INTERVIEWS = {
@@ -4329,14 +4454,15 @@ body.modal-open { overflow: hidden !important; }
       host.innerHTML = `<div class="vphone-ph">${label || ''}</div>`;
     }
 
-    function createVideoMarkup(cfg) {
+    function createVideoMarkup(cfg, deferImages) {
+      const lazyAttr = deferImages ? ' loading="lazy"' : '';
       return (
         `<div class="vphone-back" aria-hidden="true"></div>` +
         `<div class="vphone-screen">` +
-          `<video class="vphone-video" muted playsinline preload="metadata" poster="${cfg.poster}" src="${cfg.src}"></video>` +
-          `<img class="vphone-loop-fade" src="${cfg.poster}" alt="" aria-hidden="true" draggable="false">` +
+          `<video class="vphone-video" muted playsinline preload="none" poster="${cfg.poster}" data-src="${cfg.src}"></video>` +
+          `<img class="vphone-loop-fade" src="${cfg.poster}" alt="" aria-hidden="true" draggable="false" style="opacity:1"${lazyAttr}>` +
         `</div>` +
-        `<img class="vphone-frame" src="media/iphone-frame.png" alt="" aria-hidden="true" draggable="false">`
+        `<img class="vphone-frame" src="media/iphone-frame.png" alt="" aria-hidden="true" draggable="false"${lazyAttr}>`
       );
     }
 
@@ -4447,15 +4573,45 @@ body.modal-open { overflow: hidden !important; }
       });
     }
 
+    function ensureLoaded(inst) {
+      if (!inst || inst.loaded || !inst.src) return;
+      inst.loaded = true;
+      inst.video.preload = 'auto';
+      inst.video.src = inst.src;
+      try { inst.video.load(); } catch (e) {}
+    }
+
+    function revealVideoWhenReady(inst) {
+      if (!inst || !inst.video || !inst.loopFade) return;
+      if (inst.video.readyState >= 2) {
+        inst.loopFade.style.transition = 'opacity 90ms ease-out';
+        inst.loopFade.style.opacity = '0';
+        return;
+      }
+      const onReady = () => {
+        if (shouldPlay(inst) && !inst.looping) {
+          inst.loopFade.style.transition = 'opacity 90ms ease-out';
+          inst.loopFade.style.opacity = '0';
+        }
+      };
+      inst.video.addEventListener('playing', onReady, { once: true });
+      inst.video.addEventListener('loadeddata', onReady, { once: true });
+    }
+
     function waitReady(video) {
+      const inst = video && video.closest ? video.closest('.vphone')?.__vphoneInst : null;
+      const wasLoaded = !inst || inst.loaded;
+      if (inst && !inst.loaded) ensureLoaded(inst);
       if (video.readyState >= 2) return Promise.resolve();
       return new Promise(resolve => {
         let done = false;
         const finish = () => { if (!done) { done = true; video.removeEventListener('loadeddata', finish); video.removeEventListener('canplay', finish); resolve(); } };
         video.addEventListener('loadeddata', finish, { once: true });
         video.addEventListener('canplay', finish, { once: true });
-        try { video.load(); } catch (e) {}
-        setTimeout(finish, 1500);
+        if (wasLoaded && video.networkState === 0) {
+          try { video.load(); } catch (e) {}
+        }
+        setTimeout(finish, 2500);
       });
     }
 
@@ -4576,9 +4732,9 @@ body.modal-open { overflow: hidden !important; }
 
       const want = shouldPlay(inst);
       if (want) {
+        ensureLoaded(inst);
         if (inst.video.paused && !inst.looping) {
-          inst.loopFade.style.transition = 'opacity 90ms ease-out';
-          inst.loopFade.style.opacity = '0';
+          revealVideoWhenReady(inst);
           inst.video.play().catch(() => {});
           ensureTicker();
         }
@@ -4631,7 +4787,7 @@ body.modal-open { overflow: hidden !important; }
       if (!tickRaf && !reduce) tickRaf = requestAnimationFrame(tick);
     }
 
-    let caseIO = null, pageIO = null;
+    let caseIO = null, pageIO = null, casePreloadIO = null, pagePreloadIO = null;
     function setupObservers() {
       if (!('IntersectionObserver' in window)) {
         instances.forEach(i => { i.visible = true; });
@@ -4645,8 +4801,46 @@ body.modal-open { overflow: hidden !important; }
           updateInstancePlayState(inst);
         });
       };
+      const handlePreload = (entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const inst = entry.target.__vphoneInst;
+          if (!inst || inst.loaded) return;
+          if (!isContextActive(inst)) return;
+          if (inst.syncKey) {
+            const g = syncGroups.get(inst.syncKey);
+            if (g) g.members.forEach(ensureLoaded);
+          } else {
+            ensureLoaded(inst);
+          }
+        });
+      };
       caseIO = new IntersectionObserver(handle, { root: caseLayer, threshold: 0.25 });
       pageIO = new IntersectionObserver(handle, { root: null, threshold: 0.25 });
+      casePreloadIO = new IntersectionObserver(handlePreload, { root: caseLayer, rootMargin: '100% 0px 100% 0px', threshold: 0 });
+      pagePreloadIO = new IntersectionObserver(handlePreload, { root: null, rootMargin: '100% 0px 100% 0px', threshold: 0 });
+    }
+
+    function checkPreload() {
+      const vh = window.innerHeight || 800;
+      instances.forEach(inst => {
+        if (inst.loaded || !isContextActive(inst)) return;
+        const r = inst.host.getBoundingClientRect();
+        if (r.width < 1) return;
+        if (inst.inCase) {
+          const lr = caseLayer.getBoundingClientRect();
+          const pad = Math.max(lr.height, vh);
+          if (r.top <= lr.bottom + pad && r.bottom >= lr.top - pad) ensureLoaded(inst);
+        } else {
+          if (r.top <= vh * 2 && r.bottom >= -vh) ensureLoaded(inst);
+        }
+      });
+    }
+
+    function warmCasePosters() {
+      caseLayer.querySelectorAll('img[loading="lazy"]').forEach(img => {
+        img.loading = 'eager';
+      });
     }
 
     function mountElement(host) {
@@ -4663,19 +4857,22 @@ body.modal-open { overflow: hidden !important; }
         return;
       }
 
+      const inCase = !!host.closest('#caseLayer');
       host.classList.add('has-video');
-      host.innerHTML = createVideoMarkup(cfg);
+      host.innerHTML = createVideoMarkup(cfg, inCase);
       const video = host.querySelector('.vphone-video');
       const loopFade = host.querySelector('.vphone-loop-fade');
-      if (reduce) loopFade.style.opacity = '1';
+      loopFade.style.opacity = '1';
       loopFade.addEventListener('error', () => { loopFade.style.display = 'none'; });
 
       const inst = {
         key,
+        src: cfg.src,
+        loaded: false,
         host,
         video,
         loopFade,
-        inCase: !!host.closest('#caseLayer'),
+        inCase,
         syncKey: host.dataset.sync || null,
         visible: false,
         looping: false
@@ -4691,7 +4888,7 @@ body.modal-open { overflow: hidden !important; }
       }
 
       video.addEventListener('error', () => {
-        mountPlaceholder(host, label);
+        if (inst.loaded) mountPlaceholder(host, label);
       });
       video.addEventListener('ended', () => {
         if (inst.syncKey) {
@@ -4703,8 +4900,13 @@ body.modal-open { overflow: hidden !important; }
       });
 
       setupCaptions(inst, cfg);
-      if (inst.inCase && caseIO) caseIO.observe(host);
-      else if (pageIO) pageIO.observe(host);
+      if (inst.inCase) {
+        if (caseIO) caseIO.observe(host);
+        if (casePreloadIO) casePreloadIO.observe(host);
+      } else {
+        if (pageIO) pageIO.observe(host);
+        if (pagePreloadIO) pagePreloadIO.observe(host);
+      }
     }
 
     function mountAll(root = document) {
@@ -4719,6 +4921,8 @@ body.modal-open { overflow: hidden !important; }
     }
 
     function refreshAll() {
+      if (caseOpen) warmCasePosters();
+      checkPreload();
       instances.forEach(updateInstancePlayState);
       ensureTicker();
     }
@@ -4738,6 +4942,7 @@ body.modal-open { overflow: hidden !important; }
       if (key === 'return') {
         if (handoffInst) handoffInst.video.pause();
         if (returnGroup) {
+          returnGroup.members.forEach(ensureLoaded);
           returnGroup.playing = true;
           startGroup(returnGroup, true);
         }
@@ -4747,9 +4952,10 @@ body.modal-open { overflow: hidden !important; }
           pauseGroup(returnGroup);
         }
         if (handoffInst && shouldPlay(handoffInst)) {
-          seekToZero(handoffInst.video).then(() => {
+          ensureLoaded(handoffInst);
+          waitReady(handoffInst.video).then(() => seekToZero(handoffInst.video)).then(() => {
             if (shouldPlay(handoffInst)) {
-              handoffInst.loopFade.style.opacity = '0';
+              revealVideoWhenReady(handoffInst);
               handoffInst.video.play().catch(() => {});
               ensureTicker();
             }
@@ -5104,7 +5310,7 @@ body.modal-open { overflow: hidden !important; }
       thesisQueued.delete(el);
       return;
     }
-    if (reduce) {
+    if (reduce || isTouchDevice()) {
       revealThesisQuiet(el, true);
       return;
     }
@@ -5173,7 +5379,7 @@ body.modal-open { overflow: hidden !important; }
       const el = thesisQueue.shift();
       await animateThesis(el, gen);
       if (thesisQueue.length && gen === thesisGen && caseOpen) {
-        await wait(reduce ? 40 : 110);
+        await wait((reduce || isTouchDevice()) ? 40 : 110);
       }
     }
     if (gen === thesisGen) thesisBusy = false;
@@ -5199,6 +5405,7 @@ body.modal-open { overflow: hidden !important; }
         ':scope > .case-section > .case-task',
         ':scope > .case-section > .case-media-wrap',
         ':scope > .case-section > .case-list',
+        ':scope > .case-section > .case-ch4-seg > .case-seg-wrap',
         ':scope > .case-section > .case-ch4-seg > .case-seg-scroll',
         ':scope > .case-section > .case-ch4-seg .case-ch4-state > p',
         ':scope > .case-section > .case-ch4-seg .case-ch4-state > .case-media-wrap',
@@ -5226,13 +5433,26 @@ body.modal-open { overflow: hidden !important; }
         el.classList.add('inview-settled');
         return;
       }
+      const isMob = window.innerWidth <= 640;
       el.classList.add('inview-reveal');
       const tid = setTimeout(() => {
         el.classList.remove('inview-reveal');
         el.classList.add('inview-settled');
         if (caseOpen) scanVisibleTheses();
-      }, 315);
+      }, isMob ? 215 : 315);
       settleTimers.push(tid);
+    }
+
+    function revealThrough(maxContentY) {
+      if (!caseOpen || reduce) return;
+      const lr = caseLayer.getBoundingClientRect();
+      const scrollTop = caseLayer.scrollTop;
+      blocks.forEach(el => {
+        if (!el.classList.contains('inview-pending')) return;
+        const r = el.getBoundingClientRect();
+        const contentTop = r.top - lr.top + scrollTop;
+        if (contentTop < maxContentY) revealBlock(el, true);
+      });
     }
 
     function settleContainer(container) {
@@ -5256,6 +5476,7 @@ body.modal-open { overflow: hidden !important; }
     function prepare() {
       resetAll();
       if (reduce || !blocks.length) return;
+      const isMob = window.innerWidth <= 640;
       const lr = caseLayer.getBoundingClientRect();
       const pending = [];
       blocks.forEach(el => {
@@ -5265,7 +5486,7 @@ body.modal-open { overflow: hidden !important; }
         }
         const r = el.getBoundingClientRect();
         // Blocks already visible on open (or above scrolled target chapter) stay still without animating
-        if (r.top < lr.bottom - 4) {
+        if (r.top < lr.bottom - (isMob ? 0 : 4)) {
           el.classList.add('inview-settled');
         } else {
           el.classList.remove('inview-settled');
@@ -5282,7 +5503,7 @@ body.modal-open { overflow: hidden !important; }
         entries.forEach(entry => {
           if (entry.isIntersecting) revealBlock(entry.target, false);
         });
-      }, { root: caseLayer, rootMargin: '0px 0px -200px 0px', threshold: 0 });
+      }, { root: caseLayer, rootMargin: isMob ? '0px 0px -10% 0px' : '0px 0px -200px 0px', threshold: 0 });
       pending.forEach(el => io.observe(el));
     }
 
@@ -5301,7 +5522,7 @@ body.modal-open { overflow: hidden !important; }
       return !blk || blk.classList.contains('inview-settled');
     }
 
-    return { prepare, resetAll, flushBottom, settleContainer, isBlockSettled };
+    return { prepare, resetAll, flushBottom, revealThrough, settleContainer, isBlockSettled };
   })();
 
   function enqueueThesis(el) {
@@ -5348,7 +5569,7 @@ body.modal-open { overflow: hidden !important; }
         CaseStorybar.update(false);
       });
     }
-    if (caseOpen && caseLayer.scrollTop + caseLayer.clientHeight >= caseLayer.scrollHeight - 90) {
+    if (caseOpen && caseLayer.scrollTop + caseLayer.clientHeight >= caseLayer.scrollHeight - (window.innerWidth <= 640 ? 160 : 90)) {
       CaseInView.flushBottom();
       scanVisibleTheses();
     }
@@ -5625,13 +5846,13 @@ body.modal-open { overflow: hidden !important; }
         if (!hovering && !open && !busy) schedule(PAUSE);
       }
       chipEl.addEventListener('pointerenter', () => {
-        if (reduce) return;
+        if (reduce || !canHover) return;
         hovering = true;
         clearTimeout(timer);
         go(HOV, 260, EASE_OUT);
       });
       chipEl.addEventListener('pointerleave', () => {
-        if (reduce) return;
+        if (reduce || !canHover) return;
         hovering = false;
         go(0, 320, EASE_OUT);
         schedule(PAUSE);
@@ -5761,12 +5982,24 @@ body.modal-open { overflow: hidden !important; }
       void layer.offsetWidth;
 
       const d = Math.round(DUR * 0.85);
+      layer.classList.add('closing');
+      layer.style.pointerEvents = 'none';
       layer.classList.remove('ready');
-      await wait(80);
+      await wait(60);
 
-      setTrans(layer, d);
+      const fadeDur = Math.round(d * 0.45);
+      layer.style.transition = [
+        `left ${d}ms ${EASE_OUT}`,
+        `top ${d}ms ${EASE_OUT}`,
+        `width ${d}ms ${EASE_OUT}`,
+        `height ${d}ms ${EASE_OUT}`,
+        `border-radius ${d}ms ${EASE_OUT}`,
+        `background-color ${d}ms ${EASE_OUT}`,
+        `opacity ${fadeDur}ms ease-out`
+      ].join(', ');
       place(layer, to, '12px');
       layer.style.backgroundColor = getComputedStyle(chipEl).backgroundColor;
+      layer.style.opacity = '0';
 
       setTrans(proxy, d);
       place(proxy, phoneBodyRect(), '4px');
@@ -5774,7 +6007,7 @@ body.modal-open { overflow: hidden !important; }
       proxy.style.borderColor = cssVar('--text-primary', '#1D1D1F');
 
       await wait(d + 20);
-      layer.classList.remove('mounted');
+      layer.classList.remove('mounted', 'closing');
       proxy.remove();
       content.style.width = '';
       content.style.height = '';
@@ -6016,6 +6249,7 @@ body.modal-open { overflow: hidden !important; }
         void root.offsetWidth;
       }
       root.dataset.theme = 'dark';
+      syncThemeColor();
       try { localStorage.setItem('theme', 'dark'); } catch (e) {}
       syncLabel();
       if (typeof StatusClock3D !== 'undefined') StatusClock3D.setTheme(true, power);
@@ -6030,6 +6264,7 @@ body.modal-open { overflow: hidden !important; }
       if (reduce) {
         setPower(0, 0);
         root.dataset.theme = 'light';
+        syncThemeColor();
         syncLabel();
         if (typeof StatusClock3D !== 'undefined') StatusClock3D.setTheme(false, 0);
         return;
@@ -6041,6 +6276,7 @@ body.modal-open { overflow: hidden !important; }
         root.classList.add('theme-anim');
         void root.offsetWidth;
         root.dataset.theme = 'light';
+        syncThemeColor();
         syncLabel();
         if (typeof StatusClock3D !== 'undefined') StatusClock3D.setTheme(false, 0);
         later(FADE + 100, () => root.classList.remove('theme-anim'));
@@ -6144,6 +6380,7 @@ body.modal-open { overflow: hidden !important; }
       root.classList.remove('theme-anim');
       const isDark = sysMedia.matches;
       root.dataset.theme = isDark ? 'dark' : 'light';
+      syncThemeColor();
       syncLabel();
       setPower(isDark ? 1 : 0, 0);
     };
@@ -6346,7 +6583,7 @@ body.modal-open { overflow: hidden !important; }
     // Lazy-load Three.js strictly after first paint (desktop & mobile, on-demand render only)
     let threeLoading = false;
     function ensureThree() {
-      preloadClickAudio();
+      if (window.innerWidth > 640) preloadClickAudio();
       if (scene || threeLoading) return;
       if (window.THREE) { init3D(); return; }
       threeLoading = true;
@@ -6358,9 +6595,18 @@ body.modal-open { overflow: hidden !important; }
     }
 
     syncLabel();
+    syncThemeColor();
     setPower(root.dataset.theme === 'dark' ? 1 : 0, 0);
-    requestAnimationFrame(() => requestAnimationFrame(ensureThree));
+    if (window.innerWidth <= 640) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if ('requestIdleCallback' in window) requestIdleCallback(() => ensureThree(), { timeout: 600 });
+        else setTimeout(ensureThree, 80);
+      }));
+    } else {
+      requestAnimationFrame(() => requestAnimationFrame(ensureThree));
+    }
     addEventListener('resize', () => {
+      syncThemeColor();
       ensureThree();
       placeGlow();
       setPower(root.dataset.theme === 'dark' ? 1 : 0, 0);
