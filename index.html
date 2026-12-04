@@ -90,7 +90,7 @@
   --shadow-win: 0 20px 48px rgba(20, 20, 31, .08), 0 1px 4px rgba(20, 20, 31, .04);
   --cta-shadow: inset 3px 3px 4px rgba(201, 201, 201, .4), 0 1px 2px rgba(25, 23, 23, .42);
   --cta-shadow-hover: inset 3px 3px 4px rgba(201, 201, 201, .46), 0 4px 10px rgba(25, 23, 23, .28);
-  --sh: .16;
+  --obj-sh: .16;
   --case-inview-y: 100px;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --ease-pop: cubic-bezier(.22, 1.22, .36, 1);
@@ -248,7 +248,7 @@ html[data-theme="dark"] .lamp-shadow { opacity: 0; }
 .lamp-wrap { position: absolute; inset: 0; pointer-events: none; }
 .lamp-wrap canvas { width: 100% !important; height: 100% !important; display: block; transition: filter 400ms ease; }
 html[data-theme="light"] .lamp-wrap canvas {
-  filter: drop-shadow(0 1px 1px rgba(20, 20, 31, var(--sh, .16))) drop-shadow(0 3px 4px rgba(20, 20, 31, calc(var(--sh, .16) * .6)));
+  filter: drop-shadow(0 1px 1px rgba(20, 20, 31, var(--obj-sh, .16))) drop-shadow(0 3px 4px rgba(20, 20, 31, calc(var(--obj-sh, .16) * .6)));
 }
 
 /* Warm lamplight overlay across window (W11) and full screen in Case / Mobile (W20, M9) */
@@ -346,7 +346,7 @@ html[data-theme="light"] .lamp-wrap canvas {
   display: flex; flex-direction: column; gap: var(--space-12);
 }
 .d-nav-lines {
-  margin-top: var(--space-32);
+  margin-top: var(--space-20);
   display: flex; flex-direction: column; gap: var(--space-8);
 }
 .d-line { margin: 0; color: var(--text-secondary); }
@@ -652,7 +652,7 @@ html[data-theme="light"] .lamp-wrap canvas {
   isolation: isolate;
   width: 30px; height: 30px; flex: none;
   display: grid; place-items: center;
-  --clock-sh: .32; --clock-fs: 1.6; --clock-floor: 2;
+  --clock-fs: 1.6; --clock-floor: 1;
 }
 .clock-slot canvas {
   width: 100% !important; height: 100% !important; display: block;
@@ -660,8 +660,8 @@ html[data-theme="light"] .lamp-wrap canvas {
 }
 html[data-theme="light"] .clock-slot canvas {
   filter:
-    drop-shadow(0 1px 1px rgba(20, 20, 31, var(--clock-sh, .32)))
-    drop-shadow(0 3px 4px rgba(20, 20, 31, calc(var(--clock-sh, .32) * .6)));
+    drop-shadow(0 1px 1px rgba(20, 20, 31, var(--obj-sh, .16)))
+    drop-shadow(0 3px 4px rgba(20, 20, 31, calc(var(--obj-sh, .16) * .6)));
 }
 html[data-theme="dark"] .clock-slot canvas { filter: none; }
 .clock-slot::after {
@@ -671,7 +671,7 @@ html[data-theme="dark"] .clock-slot canvas { filter: none; }
   bottom: calc(10% - 6% * var(--clock-fs, 1.6));
   height: calc(12% * var(--clock-fs, 1.6));
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(20, 20, 31, calc(var(--clock-sh, .32) * var(--clock-floor, 2))), transparent);
+  background: radial-gradient(closest-side, rgba(20, 20, 31, calc(var(--obj-sh, .16) * var(--clock-floor, 1))), transparent);
   filter: blur(1px);
   z-index: -1;
   pointer-events: none;
@@ -2188,7 +2188,7 @@ body.modal-open { overflow: hidden !important; }
     },
     en: {
       dGreeting: 'Hi, I’m Firdavs, a&nbsp;Product Design Engineer.',
-      dDesc: 'I&nbsp;design mobile apps:<br>from product logic to&nbsp;working prototypes in&nbsp;code.',
+      dDesc: 'I&nbsp;design mobile apps: from product logic to&nbsp;working prototypes in&nbsp;code.',
       dWorkPre: 'I&nbsp;show how it&nbsp;looks from research to&nbsp;prototype in&nbsp;my',
       dWorkChip: 'work',
       dDraftsPre: 'In&nbsp;my&nbsp;spare time I&nbsp;sketch concepts and bring them to&nbsp;life in',
@@ -5810,7 +5810,7 @@ body.modal-open { overflow: hidden !important; }
     const warmRgb = [255, Math.round(236 - 60 * WARM), Math.round(200 - 120 * WARM)].join(',');
     glow.style.setProperty('--warm', warmRgb);
     glow.style.setProperty('--gi', String(GI));
-    root.style.setProperty('--sh', String(SH));
+    root.style.setProperty('--obj-sh', String(SH));
     root.style.setProperty('--fade', FADE + 'ms');
 
     function placeGlow() {
